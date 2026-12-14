@@ -3,96 +3,52 @@ import { SchoolConfig } from "../types";
 export const SCHOOLS_DATA: SchoolConfig[] = [
   {
     id: "graben-highlight-academy",
-    name: "Graben Highlight Academy",
-    frenchName: "Graben Highlight Academy",
-    slogan: "Academic Excellence, Civic Discipline & Athletic Leadership",
-    established: "1982",
-    location: "Gisenyi Sector, Rubavu District",
+    name: "GRABEN HIGHLIGHT ACADEMY NURSERY SCHOOL",
+    location: "Gisenyi Sector",
     district: "Rubavu",
-    type: "Government-Aided Day Secondary School",
-    gender: "Co-educational (Boys & Girls)",
-    logoUrl: "/assets/graben-highlight-academy-logo.svg",
-    primaryColor: "#5c2a18", // Deep Rich Warm Brown
-    secondaryColor: "#ea580c", // Vibrant Athletic Orange
-    accentColor: "#9a3412", // Burnt Terracotta Orange
+    logoUrl: "/assets/graben-highlight-academy-mark.png",
+    heroImageUrl: "/assets/graben-highlight-academy-home.jpeg",
+    tagline: "A Way to Learn, A Place to Make, A World to Change.",
+    primaryColor: "#111827",
+    secondaryColor: "#6d3428",
+    accentColor: "#c58a2a",
     contact: {
-      email: "info@grabenhighlightacademy.edu.rw",
-      phone: "+250 788 567 890",
-      address: "Gisenyi Sector, Rubavu District, Western Province, Rwanda",
-      facebook: "https://facebook.com/grabenhighlightacademy",
-      twitter: "https://twitter.com/grabenhighlightacademy",
-      instagram: "https://instagram.com/grabenhighlightacademy",
-      youtube: "https://youtube.com/@grabenhighlightacademy"
+      email: {
+        status: "approved",
+        value: "garbenhighlightacademy@gmail.com"
+      },
+      phone: {
+        status: "approved",
+        value: ["+250 786 963 260", "+250 786 318 236"]
+      },
+      address: { status: "pending-approval" }
     },
-    heroSlides: [
-      {
-        image: "/assets/hero_athlete.jpg",
-        title: "Home of Champion Student Athletes & Academic Leaders",
-        description: "Promoting athletic excellence, team spirit, and discipline across basketball, football, and regional inter-school championships in Rubavu District.",
-        tag: "Active Sports & Athletics Program"
+    content: {
+      introduction: {
+        status: "approved",
+        value:
+          "Welcome to Graben Highlight Academy Nursery School, where every child is valued, encouraged, and inspired to learn. We create a nurturing environment that builds knowledge, creativity, confidence, and the foundation for a brighter future."
       },
-      {
-        image: "/assets/academy_mpc.jpg",
-        title: "A'Level Science & Computing (MPC Combination)",
-        description: "Preparing future innovators with intensive training in Advanced Mathematics, Physics, and Computer Science under the NESA national curriculum.",
-        tag: "MPC Science Combination"
-      },
-      {
-        image: "/assets/academy_campus.jpg",
-        title: "A'Level Humanities & Languages (HGL Combination)",
-        description: "Cultivating critical thinkers and civic leaders through History, Geography, and Language studies in the heart of Gisenyi sector.",
-        tag: "HGL Humanities Track"
+      nursery: { status: "pending-approval" },
+      primary: { status: "pending-approval" },
+      admissions: {
+        status: "approved",
+        value: {
+          informationToProvide: [
+            "Student's name and the names of both parents or guardians",
+            "Parent or guardian phone number",
+            "Child's age or date of birth",
+            "Family location"
+          ],
+          registrationLevels: [
+            "Transfer from another school",
+            "New registration"
+          ],
+          documents: ["Image of the child's passport"],
+          submissionGuidance:
+            "This website does not collect or store application details or documents. Contact the academy by phone or email to confirm a safe way to provide the passport image. Do not send it by email unless the academy confirms that is the correct method."
+        }
       }
-    ],
-    welcome: {
-      title: "Welcome to Graben Highlight Academy",
-      message: "Graben Highlight Academy is a government-aided day school located in the vibrant Gisenyi sector of Rubavu District, Western Province. Serving both Ordinary Level (O'Level S1–S3) and Advanced Level (A'Level) secondary students, our institution delivers a well-rounded education under the guidelines of the Rwanda Education Board (REB) and the National Examination and School Inspection Authority (NESA). Our A'Level academic streams offer prestigious combinations in Mathematics, Physics, Computer Science (MPC) as well as History, Geography, and Language (HGL). Working with local education partners, Graben Highlight Academy is equally committed to its competitive sports academy, fostering disciplined student athletes in basketball, football, volleyball, and track athletics.",
-      authorName: "SEBUHORO Ernest",
-      authorRole: "Headmaster",
-      authorImage: "/assets/principal_portrait.jpg"
-    },
-    stats: [
-      { label: "Active Day Scholars", value: "800+", icon: "Users" },
-      { label: "REB & NESA Accreditation", value: "Government-Aided", icon: "ShieldCheck" },
-      { label: "Sports Teams & Clubs", value: "12 Active Teams", icon: "Trophy" },
-      { label: "A'Level Specializations", value: "MPC & HGL Tracks", icon: "GraduationCap" }
-    ],
-    academicPrograms: [
-      {
-        title: "MPC Combination (Mathematics, Physics, Computer Science)",
-        code: "MPC",
-        description: "A high-demand A'Level science combination focusing on advanced calculus, physical mechanics, software fundamentals, and digital literacy.",
-        icon: "Cpu"
-      },
-      {
-        title: "HGL Combination (History, Geography, Language)",
-        code: "HGL",
-        description: "An enriched A'Level humanities pathway exploring African & World history, physical geography, environmental systems, and literature.",
-        icon: "BookOpen"
-      },
-      {
-        title: "Ordinary Level (O'Level S1 - S3) General Education",
-        code: "O'Level",
-        description: "Comprehensive 3-year national lower secondary curriculum covering mathematics, physics, chemistry, biology, history, geography, Kinyarwanda, English, and French.",
-        icon: "GraduationCap"
-      },
-      {
-        title: "ECD & Teacher Training Partnership",
-        code: "TTC / ECD",
-        description: "Partnerships supporting Early Childhood Development mentorship, practical teaching orientation, and community outreach.",
-        icon: "HeartHandshake"
-      }
-    ],
-    sportsAcademy: {
-      title: "Graben Highlight Academy Athletic & Sports Academy",
-      description: "At Graben Highlight Academy, athletics and academic rigor go hand-in-hand. Our school sports academy provides coaching in basketball, football, volleyball, and track athletics. Participating in district and national school competitions, our student athletes build endurance, leadership, sportsmanship, and academic resilience.",
-      image: "/assets/hero_athlete.jpg",
-      features: [
-        "Competitive Basketball program with active student league tournaments",
-        "Football, Volleyball, and Athletics teams coached by certified sports instructors",
-        "Sportsmanship, health education, and physical conditioning integrated into daily schedules",
-        "Participation in Rubavu District and Inter-School FEASSSA games"
-      ]
     },
     galleryItems: [],
     news: []

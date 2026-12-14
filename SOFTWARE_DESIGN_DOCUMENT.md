@@ -46,28 +46,28 @@ flowchart LR
   App -. optional third party .-> Map[Map provider]
 ```
 
-There is no backend, database, authentication, CMS, or server-side form submission. The contact form stores temporary values only in page state and lets the visitor open an email draft or copy details.
+There is no backend, database, authentication, CMS, or server-side form submission. The current contact page displays only contact details marked approved in the typed content.
 
 ### 2.2 Current structures
 
 - `src/App.tsx` contains the global layout and manual route-to-section rendering.
-- `src/data/schools.ts` contains one `SchoolConfig` object, including branding, contact details, hero slides, welcome copy, statistics, academic programs, sports, gallery, and news.
-- `src/types.ts` describes this secondary-school-shaped data model.
+- `src/data/schools.ts` contains the school identity, reviewable contact and nursery/primary content, and optional gallery/news data. New school-specific copy and contacts are pending approval.
+- `src/types.ts` defines `ReviewableContent<T>` and the nursery/primary `SchoolConfig` shape.
 - `src/components/` contains page sections and shared UI such as navigation, top bar, and footer.
 - `assets/` contains public images. `vite.config.ts` currently includes a custom plugin to serve these during development and copy them into the production build.
 - `index.html` loads Google Fonts from an external service.
 - The hero uses an automatically advancing animated slider. The contact view embeds a third-party map.
 
-### 2.3 Adaptation issues
+### 2.3 Adaptation status
 
-The existing content model and several components are coupled to secondary-school concepts. O'Level/A'Level, MPC/HGL combinations, secondary exam outcomes, alumni claims, and sports-academy copy cannot be made appropriate for nursery and primary simply by renaming labels. They must be replaced with academy-approved early-years and primary content or removed.
+The nursery/primary refactor removes secondary tracks, exam and alumni claims, sports-academy content, and associated data fields from the current frontend. Academy-specific stage names, ages, admissions details, contacts, and optional media remain pending approval and are omitted or shown as awaiting confirmation.
 
 Several present design choices should be reviewed against the SRS:
 
-- The automatically advancing hero can distract users and needs reduced-motion and pause controls, or should be simplified to a static hero.
-- External fonts and the map add third-party requests; use only where justified and defer optional content.
-- The current inquiry fields request candidate/learner details. The static release should instead favor public contact links or adult/caregiver-only information approved by the academy.
-- Existing statistics, testimonials, contact/social details, photos, and school claims must be verified before publication.
+- The current hero is static and can be reviewed against the academy-approved identity and message.
+- External fonts add third-party requests; use only where justified.
+- The current contact page does not collect learner or family information.
+- Existing identity and brand details, photos, and any future school claims must be verified before publication.
 - The custom asset-copy plugin duplicates behavior Vite can provide through a conventional public asset directory; consider simplifying after confirming all asset references.
 - `activeSection` is derived from the route but also stored separately in state. The route should be the single source of truth to avoid inconsistent navigation state.
 
@@ -130,34 +130,26 @@ Do not introduce a more complex routing or state library unless an approved prod
 
 ## 4. Content and data design
 
-### 4.1 Proposed static content model
+### 4.1 Current typed static content model
 
-The current `SchoolConfig` combines school identity, programs, news, statistics, and sports into one broad object. For the target design, split or reorganize the type model around the information that the nursery/primary site actually needs:
+`SchoolConfig` now contains school identity and branding, reviewable contact details, reviewable introduction/admissions text, separate reviewable Nursery and Primary stage lists, and optional gallery/news lists. `ReviewableContent<T>` is a discriminated union: pending values have no public content, while approved values carry the typed content to render.
 
 ```text
-SiteSettings
-  name, approvedLogo, language, theme, publicContact, location
+ReviewableContent<T>
+  { status: "pending-approval" }
+  | { status: "approved", value: T }
 
-SchoolProfile
-  introduction, values, leadershipGreeting, lastReviewed
+LearningStage
+  id, name, ageRange?, description
 
-LearningStage[]
-  id, displayName, ageRange?, classNames[], description, curriculumSummary?
-
-AdmissionsInfo
-  steps[], eligibility?, dates?, requiredItems?, contactAction, lastReviewed
-
-SchoolLifeInfo
-  hours?, meals?, transport?, facilities[], wellbeingSummary?, lastReviewed
-
-Announcement[]
-  id, title, summary, publishedAt, expiresAt?, link?
-
-GalleryItem[]
-  id, image, caption, alternativeText, consentApproved, reviewDate
+SchoolConfig
+  id, name, location, district, logoUrl, colors
+  contact: email, phone, address [each reviewable]
+  content: introduction, nursery stages, primary stages, admissions [each reviewable]
+  galleryItems[], news[]
 ```
 
-This is a conceptual model, not a committed schema. Field names and optionality should be adjusted after the academy confirms its curriculum, service offering, languages, and public policies.
+This matches the current types in `src/types.ts`. Add stage names, age guidance, and descriptions only after academy approval; keep unapproved sections in the pending state.
 
 ### 4.2 Content storage and update flow
 
@@ -302,7 +294,7 @@ flowchart LR
 ## 11. Migration sequence
 
 1. **Confirm design inputs:** academy identity, learning stages, languages, contact details, safeguarding summaries, admissions process, media permissions, hosting, and any authorized approval delegates.
-2. **Clean content/data types:** remove secondary-specific claims and replace the `SchoolConfig` shape with a model suited to confirmed nursery/primary content.
+2. **Clean content/data types:** completed; the current model uses reviewable Nursery and Primary content and has no secondary-specific program fields.
 3. **Simplify page map:** prioritize Home, About, Early Years, Primary, Admissions, School Life/Care, News, Gallery, and Contact; omit empty or unapproved sections.
 4. **Adapt shared navigation and shell:** labels, page titles, mobile navigation, footer, and contact actions.
 5. **Implement content sections:** use typed props and semantic reusable components with accessible empty states.

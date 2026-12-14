@@ -21,14 +21,14 @@ export default function NewsAnnouncements({ config }: NewsAnnouncementsProps) {
   }, []);
 
   const handleNextArticle = () => {
-    if (!selectedArticle) return;
+    if (!selectedArticle || config.news.length === 0) return;
     const currentIndex = config.news.findIndex((item) => item.id === selectedArticle.id);
     const nextIndex = (currentIndex + 1) % config.news.length;
     setSelectedArticle(config.news[nextIndex]);
   };
 
   const handlePrevArticle = () => {
-    if (!selectedArticle) return;
+    if (!selectedArticle || config.news.length === 0) return;
     const currentIndex = config.news.findIndex((item) => item.id === selectedArticle.id);
     const prevIndex = (currentIndex - 1 + config.news.length) % config.news.length;
     setSelectedArticle(config.news[prevIndex]);
@@ -45,26 +45,31 @@ export default function NewsAnnouncements({ config }: NewsAnnouncementsProps) {
               className="text-xs font-extrabold tracking-widest uppercase inline-block"
               style={{ color: config.secondaryColor }}
             >
-              OFFICIAL BULLETINS & ANNOUNCEMENTS
+              SCHOOL UPDATES
             </span>
             <h2 className="font-sans font-extrabold text-3xl sm:text-4xl text-gray-900 tracking-tight">
-              School News & Press Releases
+              News and Announcements
             </h2>
             <div className="h-1 w-16 rounded-full" style={{ backgroundColor: config.primaryColor }} />
           </div>
           
-          <button 
+          {config.news.length > 0 && <button 
             onClick={() => setSelectedArticle(config.news[0])}
             className="mt-4 md:mt-0 inline-flex items-center text-xs font-bold px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 shadow-sm transition-all shrink-0 cursor-pointer"
           >
-            <span>Read Latest Official Bulletin</span>
+            <span>Read Latest Update</span>
             <LucideIcon name="ArrowRight" size={13} className="ml-1.5" />
-          </button>
+          </button>}
         </div>
 
         {/* News Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {config.news.map((item) => (
+        {config.news.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-10 text-center text-sm text-gray-600">
+            No approved announcements are available yet.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            {config.news.map((item) => (
             <article 
               key={item.id}
               onClick={() => setSelectedArticle(item)}
@@ -107,8 +112,9 @@ export default function NewsAnnouncements({ config }: NewsAnnouncementsProps) {
                 <LucideIcon name="ArrowRight" size={13} className="transform group-hover:translate-x-1.5 transition-transform" />
               </div>
             </article>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
       </div>
 
@@ -132,9 +138,11 @@ export default function NewsAnnouncements({ config }: NewsAnnouncementsProps) {
                 >
                   {selectedArticle.category}
                 </span>
-                <span className="text-xs text-slate-300 font-medium hidden sm:inline">
-                  {selectedArticle.readTime || "4 min read"}
-                </span>
+                {selectedArticle.readTime && (
+                  <span className="text-xs text-slate-300 font-medium hidden sm:inline">
+                    {selectedArticle.readTime}
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center space-x-2">
@@ -179,10 +187,10 @@ export default function NewsAnnouncements({ config }: NewsAnnouncementsProps) {
                     <span>{selectedArticle.date}</span>
                   </div>
                   <span>•</span>
-                  <div className="flex items-center space-x-1">
+                  {selectedArticle.author && <div className="flex items-center space-x-1">
                     <LucideIcon name="User" size={14} className="text-gray-400" />
-                    <span>{selectedArticle.author || "School Press Bureau"}</span>
-                  </div>
+                    <span>{selectedArticle.author}</span>
+                  </div>}
                 </div>
 
                 <h1 className="font-sans font-extrabold text-2xl sm:text-3xl md:text-4xl text-slate-900 tracking-tight leading-snug">
@@ -203,7 +211,7 @@ export default function NewsAnnouncements({ config }: NewsAnnouncementsProps) {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4 text-white text-xs font-medium">
-                    Graben Highlight Academy • Official Bulletin
+                    Graben Highlight Academy
                   </div>
                 </div>
               )}
@@ -222,14 +230,7 @@ export default function NewsAnnouncements({ config }: NewsAnnouncementsProps) {
                     </p>
                   ))
                 ) : (
-                  <>
-                    <p>
-                      Graben Highlight Academy continues its commitment to academic distinction and holistic student development.
-                    </p>
-                    <p>
-                      As a learning institution dedicated to excellence, our faculty and administration remain committed to equipping scholars with strong academic foundations, leadership, and discipline.
-                    </p>
-                  </>
+                  <p>This announcement does not include additional article text.</p>
                 )}
               </div>
 
@@ -237,7 +238,7 @@ export default function NewsAnnouncements({ config }: NewsAnnouncementsProps) {
               <div className="pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
                 <div className="flex items-center space-x-2">
                   <LucideIcon name="ShieldCheck" size={16} className="text-emerald-600" />
-                  <span className="font-semibold text-gray-700">Official Release from Graben Highlight Academy</span>
+                  <span className="font-semibold text-gray-700">Graben Highlight Academy</span>
                 </div>
 
                 <div className="flex items-center space-x-3">
