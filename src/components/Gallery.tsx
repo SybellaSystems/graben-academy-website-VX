@@ -112,7 +112,7 @@ const totalItems = galleryItems.length;
               </div>
 
               {/* Caption details box */}
-              <div className="p-5 bg-white flex-1 flex flex-col justify-between">
+              {/* <div className="p-5 bg-white flex-1 flex flex-col justify-between">
                 <div>
                   <span 
                     className="text-[10px] font-extrabold uppercase tracking-widest"
@@ -127,7 +127,7 @@ const totalItems = galleryItems.length;
                     {item.description}
                   </p>
                 </div>
-              </div>
+              </div> */}
             </div>
             ))}
           </div>
