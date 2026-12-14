@@ -19,7 +19,6 @@ const trailingMenuItems = [
 ];
 
 const nurseryItems = [
-  { id: "nursery", label: "Nursery" },
   { id: "nursery-1", label: "Nursery 1" },
   { id: "nursery-2", label: "Nursery 2" },
   { id: "nursery-3", label: "Nursery 3" }

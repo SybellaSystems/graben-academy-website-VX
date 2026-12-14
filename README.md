@@ -28,5 +28,5 @@ npm run clean   # Remove the production build output
 
 - Update school details, navigation content, programs, and other bundled content in `src/data/schools.ts`.
 - Images in the root `assets/` directory are served by Vite and copied into the production build.
-- The admissions form only prepares a message in the current page. It does not persist or send form data; visitors can choose to open their email app or copy the details.
+- The admissions form stores inquiry details in browser local storage and prepares a pre-addressed email. It does not upload or store the passport image; visitors must attach the image manually in their email app.
 - There is no backend or database integration in this project. A future team can add one when a deployment and data-handling requirement is defined.
