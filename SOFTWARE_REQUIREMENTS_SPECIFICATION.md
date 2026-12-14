@@ -57,9 +57,9 @@ Where project requirements conflict with the signed service agreement or authori
 
 The existing site was adapted from a secondary-school template. It uses React 19, TypeScript, Vite, Tailwind CSS, React Router, Motion, and Lucide icons. Its school profile is currently in `src/data/schools.ts`, and page sections are in `src/components/`.
 
-The current content and layout still include secondary-school-specific concepts, including O'Level/A'Level, MPC/HGL combinations, national exam claims, older-student athletics copy, and outcomes/testimonials. These items must not simply be relabeled. They must be removed, replaced, or retained only if the academy confirms they apply to its nursery and primary school.
+The original template contained secondary-school-specific concepts, including O'Level/A'Level, MPC/HGL combinations, national exam claims, older-student athletics copy, and outcomes/testimonials. The current implementation removes those concepts. Nursery/primary stages, admissions information, and contact details remain pending academy approval and are not presented as confirmed facts.
 
-The existing application has these sections: home, about, academics, sports, campus life, outcomes, gallery, news, and contact. The site currently has no backend, database, CMS, or server-side form submission.
+The current application has Home, About, Nursery & Primary, Gallery, News, and Admissions & Contact sections. The site currently has no backend, database, CMS, or server-side form submission.
 
 ### 2.2 Product goals and major capabilities
 

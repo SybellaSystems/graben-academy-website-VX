@@ -8,7 +8,7 @@
 | Status | Current-repository guide |
 | Related documents | [Project Charter](./PROJECT_DOCUMENTATION.md), [Statement of Work](./STATEMENT_OF_WORK.md), [SRS](./SOFTWARE_REQUIREMENTS_SPECIFICATION.md), [Software Design](./SOFTWARE_DESIGN_DOCUMENT.md), [UI/UX Design](./UI_UX_DESIGN_DOCUMENT.md) |
 
-This guide helps a developer get the existing project running and make changes safely. The product requirements and design documents describe the proposed nursery/primary direction; not all of those requirements have been implemented in the current code.
+This guide helps a developer get the existing project running and make changes safely. The current code has a nursery/primary-focused shell and typed content model, but academy-specific nursery, primary, admissions, and contact details remain pending approval.
 
 ## Project roles
 
@@ -25,7 +25,7 @@ Coordinate requirements, scope, and delivery with the Project Lead. Get academy 
 - Use Node.js 20 or newer and npm.
 - Get the latest approved project source and check the branch and worktree before editing.
 - Read the Project Charter, Statement of Work, SRS, Software Design Description, and UI/UX Design Document.
-- Confirm school facts and media with the academy's authorized approver. Existing data may contain unverified or secondary-school-specific content.
+- Confirm school facts and media with the academy's authorized approver. Do not publish content while its review status is pending.
 - Follow the signed service agreement and applicable company governance for approval, delivery, and support decisions. Technical documentation does not override them.
 
 ## 2. Set up the project
@@ -80,7 +80,7 @@ There is no test-runner script configured in `package.json`. `npm run lint` is a
 3. Page components render the content and interactions.
 4. Vite produces a static build. The current custom asset plugin serves root `assets/` files in development and copies them into `dist/assets/`.
 
-The current interface includes Home, About, Academics, Sports, Campus, Outcomes, Gallery, News, and Contact sections. The exact routes and labels are defined by the current application code and should be updated consistently when the approved site map changes.
+The current interface includes Home, About, Nursery & Primary, Gallery, News, and Admissions & Contact sections. The exact routes and labels are defined by the current application code and should be updated consistently when the approved site map changes.
 
 ## 6. Making common changes
 
@@ -93,7 +93,7 @@ The current interface includes Home, About, Academics, Sports, Campus, Outcomes,
 5. Verify the page in the browser at mobile and desktop widths.
 6. Run `npm run lint` and `npm run build`.
 
-Do not treat the current `SchoolConfig` as the final nursery/primary data model. It includes secondary-school fields and will need a reviewed, focused redesign as the approved requirements are implemented.
+The current `SchoolConfig` excludes secondary-school-only programs, outcomes, and sports fields. Nursery/primary stages, introduction, admissions, and contact details use `ReviewableContent<T>` in `src/types.ts`; keep values marked `pending-approval` until the academy approves them. Only `approved` values are rendered as school facts.
 
 ### Add or replace an image
 
@@ -180,8 +180,8 @@ Read the first relevant diagnostic, check the edited type and imports, and fix t
 
 ## 11. Known onboarding caveats
 
-- The current source still needs migration from secondary-school content to academy-approved nursery and primary information.
-- The data model and section labels are not yet the final product design.
+- Secondary-school-specific data and interface copy have been removed from the current source.
+- Nursery/primary content is typed but remains pending academy approval; the data model and section labels may still change after requirements review.
 - Contact and social details, location, logo, images, policies, testimonials, and statistics require academy verification before launch.
 - Hosting, domain, SSL, deployment ownership, and production route fallback must be confirmed.
 - Accessibility and performance targets are requirements to evaluate, not claims of achieved compliance.

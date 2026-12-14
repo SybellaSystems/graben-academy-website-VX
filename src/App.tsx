@@ -1,458 +1,296 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, BookOpen, Image, Info, Mail } from "lucide-react";
 import { SCHOOLS_DATA } from "./data/schools";
-import Topbar from "./components/Topbar";
-import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import Welcome from "./components/Welcome";
-import Stats from "./components/Stats";
 import Academics from "./components/Academics";
-import SportsAcademy from "./components/SportsAcademy";
-import CampusExperience from "./components/CampusExperience";
-import OutcomesExperience from "./components/OutcomesExperience";
-import Gallery from "./components/Gallery";
-import NewsAnnouncements from "./components/NewsAnnouncements";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
-import LucideIcon from "./components/LucideIcon";
+import Gallery from "./components/Gallery";
+import Hero from "./components/Hero";
+import Navbar from "./components/Navbar";
+import NewsAnnouncements from "./components/NewsAnnouncements";
+import Topbar from "./components/Topbar";
+import Welcome from "./components/Welcome";
 
-// Custom Subpage Banner Component
-function SubpageHeader({ title, subtitle, config }: { title: string; subtitle: string; config: any }) {
+const homeLinks = [
+  {
+    title: "About the Academy",
+    description: "Learn about Graben Highlight Academy and its confirmed school information.",
+    action: "Learn about the academy",
+    section: "about",
+    icon: Info
+  },
+  {
+    title: "Nursery Classes",
+    description: "Explore Nursery 1, Nursery 2, and Nursery 3.",
+    action: "Explore the nursery classes",
+    section: "nursery",
+    icon: BookOpen
+  },
+  {
+    title: "Gallery",
+    description: "View photographs shared and approved by the academy.",
+    action: "Browse the gallery",
+    section: "gallery",
+    icon: Image
+  },
+  {
+    title: "Admissions",
+    description: "Review admissions guidance and contact the academy with questions.",
+    action: "Ask about admissions",
+    section: "admissions",
+    icon: Mail
+  }
+];
+
+interface PageDetails {
+  title: string;
+  subtitle: string;
+  description: string;
+  section: "about" | "nursery" | "gallery" | "news" | "admissions";
+}
+
+const nurseryPage: Omit<PageDetails, "section"> = {
+  title: "Nursery",
+  subtitle: "Explore nursery learning information approved by the academy.",
+  description: "Find nursery learning information approved for Graben Highlight Academy."
+};
+
+const pageDetails: Record<string, PageDetails> = {
+  about: {
+    title: "About the Academy",
+    subtitle: "Learn about the academy using information confirmed for publication.",
+    description: "Learn about Graben Highlight Academy using information confirmed for publication.",
+    section: "about"
+  },
+  nursery: {
+    ...nurseryPage,
+    section: "nursery"
+  },
+  "nursery-1": {
+    ...nurseryPage,
+    title: "Nursery 1",
+    section: "nursery"
+  },
+  "nursery-2": {
+    ...nurseryPage,
+    title: "Nursery 2",
+    section: "nursery"
+  },
+  "nursery-3": {
+    ...nurseryPage,
+    title: "Nursery 3",
+    section: "nursery"
+  },
+  academics: {
+    ...nurseryPage,
+    section: "nursery"
+  },
+  gallery: {
+    title: "Gallery",
+    subtitle: "View school photographs approved for publication.",
+    description: "View photographs approved for publication by Graben Highlight Academy.",
+    section: "gallery"
+  },
+  news: {
+    title: "News and Announcements",
+    subtitle: "Read current announcements supplied and approved by the academy.",
+    description: "Read announcements supplied and approved by Graben Highlight Academy.",
+    section: "news"
+  },
+  admissions: {
+    title: "Admissions",
+    subtitle: "Find admissions information and verified school contact details.",
+    description: "Find admissions guidance and verified contact details for Graben Highlight Academy.",
+    section: "admissions"
+  },
+  contact: {
+    title: "Admissions and Contact",
+    subtitle: "Find admissions information and verified school contact details.",
+    description: "Find admissions guidance and verified contact details for Graben Highlight Academy.",
+    section: "admissions"
+  }
+};
+
+function PageHeader({
+  title,
+  subtitle,
+  primaryColor
+}: {
+  title: string;
+  subtitle: string;
+  primaryColor: string;
+}) {
   return (
-    <div 
-      className="relative py-12 sm:py-16 text-white overflow-hidden bg-gradient-to-br from-slate-950 via-[#0b2545] to-slate-900 border-b border-white/10"
-      id="subpage-header"
-    >
-      {/* Delicate background ambient highlights */}
-      <div className="absolute -right-16 -bottom-16 w-64 h-64 rounded-full bg-amber-400/5 blur-3xl pointer-events-none" />
-      <div className="absolute -left-16 -top-16 w-64 h-64 rounded-full bg-sky-500/5 blur-3xl pointer-events-none" />
-      
-      <div className="max-w-[1400px] mx-auto px-2 sm:px-4 lg:px-5 relative z-10">
-        <nav className="flex items-center space-x-2 text-[10px] uppercase tracking-widest text-slate-400 font-semibold mb-3">
-          <span className="opacity-70">School Portal</span>
-          <span>/</span>
-          <span style={{ color: config.secondaryColor }}>{title}</span>
-        </nav>
-        
-        <h1 className="font-sans font-extrabold text-3xl sm:text-4xl text-white tracking-tight">
-          {title}
-        </h1>
-        <p className="text-slate-300 text-xs sm:text-sm mt-2 max-w-3xl leading-relaxed font-light">
-          {subtitle}
+    <div className="px-4 py-12 text-white sm:py-16" style={{ backgroundColor: primaryColor }}>
+      <div className="mx-auto max-w-6xl">
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-orange-200">
+          Graben Highlight Academy
         </p>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80">{subtitle}</p>
       </div>
     </div>
   );
 }
 
 export default function App() {
-  const activeConfig = SCHOOLS_DATA[0];
-  const [activeSection, setActiveSection] = useState<string>("home");
-
-  // Sync activeSection with browser pathname using react-router
+  const config = SCHOOLS_DATA[0];
+  const [activeSection, setActiveSection] = useState("home");
   const location = useLocation();
   const navigate = useNavigate();
+  const currentPath = location.pathname.replace(/^\/+|\/+$/g, "") || "home";
+  const page = pageDetails[currentPath];
+  const schoolTitle = config.name.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 
   useEffect(() => {
-    const path = location.pathname.replace(/^\//, "");
-    setActiveSection(path && path.length ? path : "home");
-  }, [location.pathname]);
+    setActiveSection(
+      currentPath === "contact"
+        ? "admissions"
+        : currentPath === "academics"
+          ? "nursery"
+          : currentPath
+    );
+    if (location.hash) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    } else {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
 
-  // Reset scroll back to the top whenever active page route changes
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [activeSection]);
+    const title = page?.title
+      ? `${page.title} | ${schoolTitle}`
+      : currentPath === "home"
+        ? schoolTitle
+        : `Page not found | ${schoolTitle}`;
+    document.title = title;
+
+    let descriptionMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!descriptionMeta) {
+      descriptionMeta = document.createElement("meta");
+      descriptionMeta.name = "description";
+      document.head.appendChild(descriptionMeta);
+    }
+    descriptionMeta.content = page?.description
+      ?? (currentPath === "home"
+        ? "Explore Graben Highlight Academy, nursery learning information, the gallery, and admissions guidance."
+        : "The requested page could not be found.");
+  }, [currentPath, location.hash, page, schoolTitle]);
 
   const handleNavigate = (sectionId: string) => {
-    // update browser URL via react-router
-    if (sectionId === "home") {
-      navigate("/");
-    } else {
-      navigate(`/${sectionId}`);
-    }
-    setActiveSection(sectionId);
+    navigate(sectionId === "home" ? "/" : `/${sectionId}`);
   };
 
-  
-
   return (
-    <div className="min-h-screen flex flex-col bg-white overflow-x-hidden font-sans selection:bg-amber-100 selection:text-amber-900">
-      
-      {/* 1. Header & Branding Grid */}
-      <Topbar config={activeConfig} />
-      
-      <Navbar 
-        config={activeConfig} 
-        onNavigate={handleNavigate} 
-        activeSection={activeSection} 
-      />
-
-      
-
-      {/* 2. Page Router Controller */}
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-sans">
+      <Topbar config={config} />
+      <Navbar config={config} onNavigate={handleNavigate} activeSection={activeSection} />
       <main className="flex-1">
-        
-        {activeSection === "home" && (
-          <div className="animate-fade-in space-y-16 pb-16">
-            {/* Home Hero Slider */}
-            <Hero config={activeConfig} onCtaClick={handleNavigate} />
-            
-            {/* Core Quick Stats Bar */}
-            <Stats config={activeConfig} />
-
-            {/* Structured Page Navigation Bento-Grid Dashboard */}
-            <section className="max-w-[1400px] mx-auto px-2 sm:px-4 lg:px-5 py-8" id="home-bento-portal">
-              <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-                <span 
-                  className="text-xs font-extrabold tracking-widest uppercase inline-block"
-                  style={{ color: activeConfig.secondaryColor }}
-                >
-                  EXPLORE OUR SCHOOL SECTIONS
-                </span>
-                <h2 className="font-sans font-extrabold text-2xl sm:text-3xl text-gray-900 tracking-tight">
-                  Welcome to our Campus Portal
-                </h2>
-                <p className="text-gray-500 text-xs sm:text-sm leading-relaxed">
-                  Click on any of our dedicated website sections below to access full information about admissions, curriculum pathways, or civic leadership programs at Graben Highlight Academy.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                
-                {/* About Teaser Card */}
-                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 flex flex-col justify-between hover:shadow-md transition-all">
-                  <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                      <LucideIcon name="Info" size={18} />
-                    </div>
-                    <h3 className="font-bold text-gray-900 text-base">Our Heritage & Mission</h3>
-                    <p className="text-gray-500 text-xs font-light leading-relaxed">
-                      Learn about our Gisenyi sector day school heritage, REB curriculum standards, and commitment to academic and athletic excellence.
-                    </p>
-                  </div>
-                  <button 
-                    onClick={() => handleNavigate("about")}
-                    className="mt-5 text-xs font-bold flex items-center space-x-1.5 cursor-pointer hover:underline"
-                    style={{ color: activeConfig.primaryColor }}
+        {currentPath === "home" ? (
+          <>
+            <Hero config={config} onNavigate={handleNavigate} />
+            <section
+              className="relative z-10 border-y border-slate-200/70 bg-slate-50 px-4 py-16 shadow-[0_10px_14px_-10px_rgba(15,23,42,0.32)] sm:py-20"
+              aria-labelledby="home-links-heading"
+            >
+              <div className="mx-auto max-w-6xl">
+                <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
+                  <p
+                    className="text-[15px] font-extrabold uppercase tracking-widest"
+                    style={{ color: config.secondaryColor }}
                   >
-                    <span>Read Welcome Greeting</span>
-                    <LucideIcon name="ArrowRight" size={12} />
-                  </button>
-                </div>
-
-                {/* Academics Teaser Card */}
-                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 flex flex-col justify-between hover:shadow-md transition-all">
-                  <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                      <LucideIcon name="BookOpen" size={18} />
-                    </div>
-                    <h3 className="font-bold text-gray-900 text-base">Curriculum & Pathways</h3>
-                    <p className="text-gray-500 text-xs font-light leading-relaxed">
-                      Discover our MPC (Math, Physics, CS) and HGL (History, Geography, Language) combinations, along with lower secondary O'Level S1-S3.
-                    </p>
-                  </div>
-                  <button 
-                    onClick={() => handleNavigate("academics")}
-                    className="mt-5 text-xs font-bold flex items-center space-x-1.5 cursor-pointer hover:underline"
-                    style={{ color: activeConfig.primaryColor }}
+                    Explore our school sections
+                  </p>
+                  <h2
+                    id="home-links-heading"
+                    className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"
                   >
-                    <span>Explore Academic Streams</span>
-                    <LucideIcon name="ArrowRight" size={12} />
-                  </button>
-                </div>
-
-                {/* Leadership Teaser Card */}
-                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 flex flex-col justify-between hover:shadow-md transition-all">
-                  <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                      <LucideIcon name="Trophy" size={18} />
-                    </div>
-                    <h3 className="font-bold text-gray-900 text-base">Sports & Athletics Academy</h3>
-                    <p className="text-gray-500 text-xs font-light leading-relaxed">
-                      Explore our basketball, football varsity, volleyball, and track programs that dominate Rubavu District competitions.
-                    </p>
-                  </div>
-                  <button 
-                    onClick={() => handleNavigate("sports-academy")}
-                    className="mt-5 text-xs font-bold flex items-center space-x-1.5 cursor-pointer hover:underline"
-                    style={{ color: activeConfig.primaryColor }}
-                  >
-                    <span>View Sports Academy</span>
-                    <LucideIcon name="ArrowRight" size={12} />
-                  </button>
-                </div>
-
-                {/* Campus Life Teaser Card */}
-                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 flex flex-col justify-between hover:shadow-md transition-all">
-                  <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                      <LucideIcon name="Home" size={18} />
-                    </div>
-                    <h3 className="font-bold text-gray-900 text-base">Campus Life & Sports Grounds</h3>
-                    <p className="text-gray-500 text-xs font-light leading-relaxed">
-                      Tour our Gisenyi sector day campus, basketball courts, computer science laboratories, and student wellness care.
-                    </p>
-                  </div>
-                  <button 
-                    onClick={() => handleNavigate("campus")}
-                    className="mt-5 text-xs font-bold flex items-center space-x-1.5 cursor-pointer hover:underline"
-                    style={{ color: activeConfig.primaryColor }}
-                  >
-                    <span>Explore Campus Life</span>
-                    <LucideIcon name="ArrowRight" size={12} />
-                  </button>
-                </div>
-
-                {/* Outcomes Teaser Card */}
-                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 flex flex-col justify-between hover:shadow-md transition-all">
-                  <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                      <LucideIcon name="ShieldCheck" size={18} />
-                    </div>
-                    <h3 className="font-bold text-gray-900 text-base">Graduate Outcomes & Exams</h3>
-                    <p className="text-gray-500 text-xs font-light leading-relaxed">
-                      Verifiable REB national exam records (98.5% pass rate), university placement, and alumni success voices.
-                    </p>
-                  </div>
-                  <button 
-                    onClick={() => handleNavigate("outcomes")}
-                    className="mt-5 text-xs font-bold flex items-center space-x-1.5 cursor-pointer hover:underline"
-                    style={{ color: activeConfig.primaryColor }}
-                  >
-                    <span>View Certified Outcomes</span>
-                    <LucideIcon name="ArrowRight" size={12} />
-                  </button>
-                </div>
-
-                {/* Gallery Teaser Card */}
-                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 flex flex-col justify-between hover:shadow-md transition-all">
-                  <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                      <LucideIcon name="Image" size={18} />
-                    </div>
-                    <h3 className="font-bold text-gray-900 text-base">Campus Life Gallery</h3>
-                    <p className="text-gray-500 text-xs font-light leading-relaxed">
-                      Explore authentic snapshots of our basketball matches, MPC computer lab, and campus life in Gisenyi.
-                    </p>
-                  </div>
-                  <button 
-                    onClick={() => handleNavigate("gallery")}
-                    className="mt-5 text-xs font-bold flex items-center space-x-1.5 cursor-pointer hover:underline"
-                    style={{ color: activeConfig.primaryColor }}
-                  >
-                    <span>Browse Media Album</span>
-                    <LucideIcon name="ArrowRight" size={12} />
-                  </button>
-                </div>
-
-                {/* News Teaser Card */}
-                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 flex flex-col justify-between hover:shadow-md transition-all">
-                  <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                      <LucideIcon name="Newspaper" size={18} />
-                    </div>
-                    <h3 className="font-bold text-gray-900 text-base">Announcements & Bulletins</h3>
-                    <p className="text-gray-500 text-xs font-light leading-relaxed">
-                      Read about basketball finals, exam timetables, and academic announcements at Graben Highlight Academy.
-                    </p>
-                  </div>
-                  <button 
-                    onClick={() => handleNavigate("news")}
-                    className="mt-5 text-xs font-bold flex items-center space-x-1.5 cursor-pointer hover:underline"
-                    style={{ color: activeConfig.primaryColor }}
-                  >
-                    <span>Read Latest Press</span>
-                    <LucideIcon name="ArrowRight" size={12} />
-                  </button>
-                </div>
-
-                {/* Contact Teaser Card */}
-                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 flex flex-col justify-between hover:shadow-md transition-all">
-                  <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                      <LucideIcon name="ClipboardList" size={18} />
-                    </div>
-                    <h3 className="font-bold text-gray-900 text-base">Online Enrollment Desk</h3>
-                    <p className="text-gray-500 text-xs font-light leading-relaxed">
-                      Ready to apply? Complete our online form for O'Level, MPC, or HGL admission at Graben Highlight Academy.
-                    </p>
-                  </div>
-                  <button 
-                    onClick={() => handleNavigate("contact")}
-                    className="mt-5 text-xs font-bold flex items-center space-x-1.5 cursor-pointer hover:underline"
-                    style={{ color: activeConfig.primaryColor }}
-                  >
-                    <span>Begin Registration Form</span>
-                    <LucideIcon name="ArrowRight" size={12} />
-                  </button>
-                </div>
-
-              </div>
-            </section>
-
-            {/* Quick action enrollment callout */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-              <div 
-                className="rounded-2xl p-8 sm:p-12 text-white text-center sm:text-left flex flex-col sm:flex-row justify-between items-center gap-6 shadow-md"
-                style={{ backgroundColor: activeConfig.primaryColor }}
-              >
-                <div>
-                  <h3 className="font-extrabold text-xl sm:text-2xl tracking-tight">Admissions Open for New Day Scholars</h3>
-                  <p className="text-slate-200 text-xs sm:text-sm font-light mt-1 max-w-xl">
-                    Enroll now to secure your day scholar slot. Applications are open for O'Level (S1-S3), MPC (Math, Physics, CS), and HGL combinations.
+                    Discover Graben Highlight Academy
+                  </h2>
+                  <p className="mt-4 text-sm leading-relaxed text-slate-500 sm:text-base">
+                    Choose a section to learn about the academy, explore Nursery 1–3, browse
+                    the school Gallery, or find admissions guidance.
                   </p>
                 </div>
-                <button 
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {homeLinks.map((card) => {
+                    const Icon = card.icon;
+                    return (
+                      <article
+                        key={card.section}
+                        className="relative z-0 rounded-2xl border border-slate-100 bg-white p-6 shadow-md motion-safe:transition-[transform,box-shadow] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:z-10 motion-safe:hover:-translate-y-1 motion-safe:hover:scale-[1.02] motion-safe:hover:shadow-lg motion-safe:focus-within:z-10 motion-safe:focus-within:-translate-y-1 motion-safe:focus-within:scale-[1.02]"
+                      >
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
+                          <Icon aria-hidden="true" size={19} />
+                        </div>
+                        <h3 className="mt-4 text-base font-bold text-slate-900">{card.title}</h3>
+                        <p className="mt-3 min-h-12 text-sm leading-relaxed text-slate-500">
+                          {card.description}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => handleNavigate(card.section)}
+                          className="mt-5 inline-flex items-center gap-2 text-sm font-bold hover:underline"
+                          style={{ color: config.secondaryColor }}
+                        >
+                          {card.action}
+                          <ArrowRight aria-hidden="true" size={16} />
+                        </button>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+            <Academics config={config} onNavigate={handleNavigate} />
+            <section className="bg-white px-4 py-12 sm:py-16">
+              <div
+                className="mx-auto flex max-w-6xl flex-col gap-6 rounded-2xl bg-[#fff8ed] px-6 py-8 text-slate-900 shadow-lg sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-10"
+              >
+                <div className="max-w-2xl">
+                  <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    Nursery Admissions
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
+                    Give your child a joyful start to learning at Graben Highlight Academy. Contact us to learn more about Nursery 1, Nursery 2, Nursery 3, admission requirements, and the registration process.
+                  </p>
+                </div>
+                <button
+                  type="button"
                   onClick={() => handleNavigate("contact")}
-                  className="bg-white text-slate-900 font-bold text-xs px-6 py-3.5 rounded-xl shadow-sm hover:scale-[1.02] active:scale-95 transition-all cursor-pointer shrink-0"
+                  className="shrink-0 rounded-xl px-5 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: config.primaryColor }}
                 >
-                  Start My Online Enrollment
+                  Contact the Academy
                 </button>
               </div>
             </section>
-          </div>
-        )}
-
-        {activeSection === "about" && (
-          <div className="animate-fade-in">
-            <SubpageHeader 
-              title="About Our Institution" 
-              subtitle={`Founded in ${activeConfig.established}, Graben Highlight Academy is a government-aided day school in Gisenyi sector offering O'Level, MPC, and HGL streams.`}
-              config={activeConfig}
+          </>
+        ) : page ? (
+          <>
+            <PageHeader
+              title={page.title}
+              subtitle={page.subtitle}
+              primaryColor={config.primaryColor}
             />
-            
-            {/* Core Stats Bar */}
-            <Stats config={activeConfig} isSubpage={true} />
-            
-            {/* Principal Welcome Msg & History */}
-            <Welcome config={activeConfig} />
-
-            {/* Academy history */}
-            <section className="py-16 bg-white border-t border-gray-150">
-              <div className="max-w-[1400px] mx-auto px-2 sm:px-4 lg:px-5">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                  <div className="lg:col-span-6 space-y-6">
-                    <h3 className="font-sans font-extrabold text-2xl text-slate-900">Academic Vision & Civic Ethics</h3>
-                    <p className="text-gray-600 text-xs sm:text-sm leading-relaxed font-light">
-                      At Graben Highlight Academy, our educational mission centers on academic rigor, technological competence, and athletic excellence. Under the Rwanda Basic Education Board (REB) national curriculum, we prepare young men and women to serve their community with honor and skill.
-                    </p>
-                    <p className="text-gray-600 text-xs sm:text-sm leading-relaxed font-light">
-                      Located in Rubavu District, our campus provides computer science laboratories, science classrooms, and multi-sport grounds that nurture holistic development.
-                    </p>
-                  </div>
-                  <div className="lg:col-span-6 bg-slate-900/5 p-6 rounded-2xl border border-gray-100">
-                    <h4 className="font-bold text-slate-950 text-sm sm:text-base mb-4">Our Core Pillars of Excellence</h4>
-                    <div className="space-y-4">
-                      {[
-                        { title: "Academic Rigor", desc: "Top-tier REB and NESA national examination pass rates in MPC & HGL." },
-                        { title: "Athletic Excellence", desc: "District-leading basketball team and varsity athletics." },
-                        { title: "Community Synergy", desc: "Strong partnerships with local educators for community development." }
-                      ].map((item, idx) => (
-                        <div key={idx} className="flex space-x-3.5">
-                          <div className="w-6 h-6 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-xs shrink-0">
-                            {idx + 1}
-                          </div>
-                          <div>
-                            <h5 className="font-bold text-xs sm:text-sm text-slate-950">{item.title}</h5>
-                            <p className="text-gray-500 text-[11px] sm:text-xs mt-0.5">{item.desc}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          </div>
-        )}
-
-        {activeSection === "academics" && (
-          <div className="animate-fade-in">
-            <SubpageHeader 
-              title="Academic Tracks & Combinations" 
-              subtitle="Review our authorized learning combinations under REB & NESA standards: MPC (Math, Physics, Computer Science), HGL (History, Geography, Language), and O'Level (S1-S3)."
-              config={activeConfig}
+            {page.section === "about" && <Welcome config={config} />}
+            {page.section === "nursery" && (
+              <Academics config={config} onNavigate={handleNavigate} />
+            )}
+            {page.section === "gallery" && <Gallery config={config} />}
+            {page.section === "news" && <NewsAnnouncements config={config} />}
+            {page.section === "admissions" && <Contact config={config} />}
+          </>
+        ) : (
+          <>
+            <PageHeader
+              title="Page not found"
+              subtitle="Choose a page from the navigation to continue."
+              primaryColor={config.primaryColor}
             />
-            {/* Academic Program combinations (MPC, HGL, O'Level) */}
-            <Academics config={activeConfig} onNavigate={handleNavigate} />
-          </div>
+          </>
         )}
-
-        {activeSection === "sports-academy" && (
-          <div className="animate-fade-in">
-            <SubpageHeader 
-              title="Graben Highlight Academy Sports & Athletics"
-              subtitle="Combining rigorous academic studies with championship basketball, football varsity, volleyball, and track athletics in Rubavu District."
-              config={activeConfig}
-            />
-            {/* Talent & Sports Projects focus segment */}
-            <SportsAcademy config={activeConfig} onNavigate={handleNavigate} />
-          </div>
-        )}
-
-        {activeSection === "campus" && (
-          <div className="animate-fade-in">
-            <SubpageHeader 
-              title="Campus Life & Athletics Facilities" 
-              subtitle="Tour our Gisenyi sector day school campus, outdoor basketball court, MPC computer lab, and student health care."
-              config={activeConfig}
-            />
-            <CampusExperience config={activeConfig} onNavigate={handleNavigate} />
-          </div>
-        )}
-
-        {activeSection === "outcomes" && (
-          <div className="animate-fade-in">
-            <SubpageHeader 
-              title="Graduate Outcomes & National Exam Records" 
-              subtitle="Verifiable REB national examination results, university placement statistics, and professional alumni pathways."
-              config={activeConfig}
-            />
-            <OutcomesExperience config={activeConfig} onNavigate={handleNavigate} />
-          </div>
-        )}
-
-        {activeSection === "gallery" && (
-          <div className="animate-fade-in">
-            <SubpageHeader 
-              title="Campus Snapshot Gallery" 
-              subtitle="A vibrant showcase of student life inside our Gisenyi sector classrooms, basketball matches, computer lab, and campus assemblies."
-              config={activeConfig}
-            />
-            {/* Media & Image Lightroom Hub */}
-            <Gallery config={activeConfig} />
-          </div>
-        )}
-
-        {activeSection === "news" && (
-          <div className="animate-fade-in">
-            <SubpageHeader 
-              title="School Announcements & Publications" 
-              subtitle="Stay informed with our latest administrative updates, basketball championships, exams score bulletins, and term timetables."
-              config={activeConfig}
-            />
-            {/* Announcement Press Releases */}
-            <NewsAnnouncements config={activeConfig} />
-          </div>
-        )}
-
-        {activeSection === "contact" && (
-          <div className="animate-fade-in">
-            <SubpageHeader 
-              title="Online Admissions & Enrollment Desk" 
-              subtitle="Submit your details to compile a comprehensive electronic application letter directed straight to our admissions registrar team."
-              config={activeConfig}
-            />
-            {/* Admissions Form & Location map */}
-            <Contact config={activeConfig} />
-          </div>
-        )}
-
       </main>
-
-      {/* 3. Global footer */}
-      <Footer config={activeConfig} onNavigate={handleNavigate} />
-
+      <Footer config={config} onNavigate={handleNavigate} />
     </div>
   );
 }

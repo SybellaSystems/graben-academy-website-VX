@@ -51,20 +51,25 @@ export default function Gallery({ config }: GalleryProps) {
             className="text-xs font-extrabold tracking-widest uppercase inline-block"
             style={{ color: config.secondaryColor }}
           >
-            A GLIMPSE OF CAMPUS MOMENTS
+            A             SCHOOL PHOTOGRAPHS
           </span>
           <h2 className="font-sans font-extrabold text-3xl sm:text-4xl text-gray-900 tracking-tight">
-            Our Interactive Campus Gallery
+            School Gallery
           </h2>
           <div className="h-1 w-16 bg-gray-200 mx-auto rounded-full" />
           <p className="text-gray-500 text-sm sm:text-base leading-relaxed font-light">
-            Explore authentic photographs of our facilities, assembly gatherings, football pitches, and daily student life at Graben Highlight Academy. Click any photo to open the lightbox gallery viewer.
+            Photographs will appear here after the academy approves them for publication.
           </p>
         </div>
 
         {/* Gallery Grid Centered */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 justify-center">
-          {galleryItems.map((item, idx) => (
+        {galleryItems.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-10 text-center text-sm text-gray-600">
+            No approved photographs are available yet.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 justify-center">
+            {galleryItems.map((item, idx) => (
             <div
               key={idx}
               onClick={() => setSelectedIndex(idx)}
@@ -110,8 +115,9 @@ export default function Gallery({ config }: GalleryProps) {
                 </div>
               </div>
             </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
       </div>
 
