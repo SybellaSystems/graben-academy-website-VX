@@ -9,8 +9,22 @@ interface GalleryProps {
 export default function Gallery({ config }: GalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
-  const galleryItems = config.galleryItems || [];
-  const totalItems = galleryItems.length;
+const images = import.meta.glob("../assets/images/Gallery/*", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+const galleryItems = Object.entries(images)
+  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(([path, src], index) => ({
+    src: src as string,
+    title: `Gallery Image ${index + 1}`,
+    category: "School Gallery",
+    description: "Memories from our school.",
+  }));
+
+const totalItems = galleryItems.length;
 
   const handlePrev = useCallback(() => {
     if (selectedIndex === null || totalItems === 0) return;
@@ -81,7 +95,7 @@ export default function Gallery({ config }: GalleryProps) {
                   src={item.src}
                   alt={item.title}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = "none";
                   }}
