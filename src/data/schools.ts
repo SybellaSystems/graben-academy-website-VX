@@ -46,7 +46,7 @@ export const SCHOOLS_DATA: SchoolConfig[] = [
           ],
           documents: ["Image of the child's passport"],
           submissionGuidance:
-            "This website does not collect or store application details or documents. Contact the academy by phone or email to confirm a safe way to provide the passport image. Do not send it by email unless the academy confirms that is the correct method."
+            "Complete the admissions inquiry form to save its details in this browser and prepare an email. The passport image is not uploaded or stored by the website; attach it manually to the prepared email before sending."
         }
       }
     },
